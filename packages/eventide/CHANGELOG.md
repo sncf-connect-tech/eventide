@@ -1,6 +1,21 @@
-## Unreleased
+## 3.0.0
 
-* **Breaking (Android):** `createEventInDefaultCalendar` now throws `ETNotSupportedByPlatform`. Use `createEventThroughNativePlatform` for the previous `.ics` sharing flow.
+### Breaking changes and migration
+
+- **Android:** `createEventInDefaultCalendar()` now throws `ETNotSupportedByPlatform`. Use `createEventThroughNativePlatform()` to share a prefilled `.ics` file with a calendar app without requesting calendar permissions. Direct creation in the default calendar remains available on iOS.
+- **Minimum SDKs:** Flutter 3.47.0 and Dart 3.13.0.
+- **Platform implementations and test doubles:** `Eventide` now delegates to `EventidePlatformInterface.instance`. Import `EventidePlatformInterface` from `package:eventide_platform_interface/eventide_platform_interface.dart` when supplying a custom implementation or a platform mock.
+- **Attendee enums:** `ETAttendeeType` and `ETAttendanceStatus` retain their named values. Their native integer properties have moved out of the public API; use the enum values in application code.
+
+### Added
+
+- **Recurring events on iOS and Android:** Supply an iCalendar `RRULE` via `recurrenceRule` when creating or updating an event. Retrieved occurrences expose `recurrenceRule` and `originalInstanceDate`, when available. Pass the original occurrence date and use `ETSpan.thisEvent` or `ETSpan.thisAndFuture` to choose which occurrences to update, delete, or change reminders and attendees for, where the operation is supported.
+- **Federated plugin:** Apps still depend on `eventide` and import `package:eventide/eventide.dart`. Flutter automatically selects the endorsed `eventide_ios` or `eventide_android` implementation. Both share the contract in `eventide_platform_interface`.
+
+### Fixed
+
+- **iOS:** Read existing attendees from EventKit. Adding and removing attendees remains unsupported on iOS.
+- **Android:** Correctly distinguish attendee types from relationships when reading and adding attendees.
 
 ## 2.4.1
 * **Move eventide source code** in a dedicated package subfolder to fix workspace issues
