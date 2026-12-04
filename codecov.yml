@@ -26,6 +26,7 @@ coverage:
 
   status:
     patch:
+      default: false
       flutter:
         enabled: yes
         target: 80%
@@ -42,6 +43,7 @@ coverage:
         threshold: 5%
         flags: [android]
     project:
+      default: false
       flutter:
         enabled: yes
         target: 80%
