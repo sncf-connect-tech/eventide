@@ -1,9 +1,10 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:eventide/eventide.dart';
-
-import 'event_form.dart';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/data/latest.dart' as tz;
+
+import 'event_form.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,7 +20,9 @@ final class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Eventide - Write Only Demo',
       theme: ThemeData(primarySwatch: Colors.green, useMaterial3: true),
-      home: WriteOnlyDemoPage(),
+      home: defaultTargetPlatform == TargetPlatform.iOS
+          ? WriteOnlyDemoPage()
+          : const Scaffold(body: Center(child: Text('Write-only calendar access is only available on iOS.'))),
     );
   }
 }

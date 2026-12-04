@@ -17,6 +17,7 @@ Detailed documentation for all Eventide API methods.
   - [retrieveEvents](#retrieve-events)
   - [updateEvent](#update-event)
   - [deleteEvent](#delete-event)
+  - [Recurring events](#recurring-events)
 - [Reminders](#reminders)
   - [createReminder](#create-reminder)
   - [deleteReminder](#delete-reminder)
@@ -54,7 +55,7 @@ Future<ETCalendar> createCalendar({
 
 Creates a new calendar with the specified title, color, and optional account.
 
-> On iOS, default source will (local or iCloud)
+> On iOS, the default source is used if no account is specified (for example, local or iCloud).
 
 > On Android, a default local account will be used if no account is specified.
 
@@ -114,6 +115,7 @@ Future<ETEvent> createEvent({
   String? url,
   String? location,
   Iterable<Duration>? reminders,
+  String? recurrenceRule,
 })
 ```
 
@@ -131,16 +133,13 @@ Future<void> createEventInDefaultCalendar({
   String? url,
   String? location,
   Iterable<Duration>? reminders,
+  String? recurrenceRule,
 })
 ```
 
-Creates a new event in the default calendar. This method does not require any permission on Android but requires at least write-only permission on iOS.
+Creates an event directly in the user's default calendar on **iOS only**. If access has not been granted, Eventide requests write-only access on iOS 17 and later, or calendar access on earlier versions. See [iOS permission setup](./PLATFORM_SETUP.md#ios).
 
-> On iOS, this method will prompt user for write-only permission and insert the event in the user's default calendar.
-
-> On Android, the concept of "default calendar" does not exist yet. Both `createEventInDefaultCalendar()` and `createEventThroughNativePlatform()` work under the hood by "sharing" a virtual ics file. On Android, this method prompts user to choose the calendar app they want the event added into.
-
-> See [PLATFORM_SETUP.md](./PLATFORM_SETUP.md) for permission related details.
+On Android, this method throws `ETNotSupportedByPlatform`. If you previously used it to share an event, switch to [`createEventThroughNativePlatform()`](#create-event-through-native-platform).
 
 ### Create Event through Native Platform
 
@@ -154,6 +153,7 @@ Future<void> createEventThroughNativePlatform({
   String? url,
   String? location,
   Iterable<Duration>? reminders,
+  String? recurrenceRule,
 })
 ```
 
@@ -161,7 +161,7 @@ Creates a new event using the native platform UI. This method does not require a
 
 > On iOS, this method will open a prefilled native modal to let the user create the event.
 
-> On Android, such modal does not exist as user can have . Both `createEventInDefaultCalendar()` and `createEventThroughNativePlatform()` work under the hood by "sharing" a virtual ics file. On Android, this method prompts user to choose the calendar app they want the event added into.
+> On Android, this method shares a prefilled `.ics` file so the user can choose a compatible calendar app.
 
 > See [PLATFORM_SETUP.md](./PLATFORM_SETUP.md) for permission related details.
 
@@ -191,6 +191,9 @@ Future<ETEvent> updateEvent(
   String? url,
   String? location,
   Iterable<Duration>? reminders,
+  String? recurrenceRule,
+  ETSpan span = ETSpan.thisEvent,
+  DateTime? originalInstanceDate,
 })
 ```
 
@@ -211,7 +214,32 @@ Throws an ETGenericException if any other error occurs.
 ```dart
 Future<void> deleteEvent({
   required String eventId,
+  ETSpan span = ETSpan.thisEvent,
+  DateTime? originalInstanceDate,
 })
+```
+
+### Recurring events
+
+Use `recurrenceRule` to supply an iCalendar RRULE, for example `FREQ=WEEKLY;BYDAY=MO`. When using the native event creation flow, the receiving calendar app controls how it handles the prefilled rule.
+
+To target an occurrence of a recurring event, pass its `ETEvent.originalInstanceDate` along with the event ID. This is the occurrence's original start, which can differ from its current `startDate` if the occurrence was moved. `updateEvent` uses the event's `originalInstanceDate` when no override is supplied. For ID-based operations, pass the date explicitly when targeting an occurrence.
+
+| Scope | Effect |
+| --- | --- |
+| `ETSpan.thisEvent` (default) | Changes only the selected occurrence when its original date is supplied. |
+| `ETSpan.thisAndFuture` | Changes the selected occurrence and later occurrences in the series. |
+
+For example, to delete a single occurrence loaded with `retrieveEvents`:
+
+```dart
+final originalDate = event.originalInstanceDate;
+if (originalDate != null) {
+  await eventide.deleteEvent(
+    eventId: event.id,
+    originalInstanceDate: originalDate,
+  );
+}
 ```
 
 ---
@@ -226,6 +254,8 @@ Future<void> deleteEvent({
 Future<ETEvent> createReminder({
   required String eventId,
   required Duration durationBeforeEvent,
+  ETSpan span = ETSpan.thisEvent,
+  DateTime? originalInstanceDate,
 })
 ```
 
@@ -235,6 +265,8 @@ Future<ETEvent> createReminder({
 Future<ETEvent> deleteReminder({
   required String eventId,
   required Duration durationBeforeEvent,
+  ETSpan span = ETSpan.thisEvent,
+  DateTime? originalInstanceDate,
 })
 ```
 
@@ -242,7 +274,7 @@ Future<ETEvent> deleteReminder({
 
 ## Attendees
 
-⚠️ **Platform Limitation:** Attendee creation and deletion are only supported on Android.
+Attendees can be read on both iOS and Android. Adding or removing attendees is supported only on Android; those calls throw `ETNotSupportedByPlatform` on iOS.
 
 ### Create Attendee
 
@@ -252,15 +284,19 @@ Future<ETEvent> createAttendee({
   required String name,
   required String email,
   required ETAttendeeType type,
+  ETSpan span = ETSpan.thisEvent,
+  DateTime? originalInstanceDate,
 })
 ```
 
-#### Delete Attendee
+### Delete Attendee
 
 ```dart
 Future<ETEvent> deleteAttendee({
   required String eventId,
   required ETAttendee attendee,
+  ETSpan span = ETSpan.thisEvent,
+  DateTime? originalInstanceDate,
 })
 ```
 
@@ -309,7 +345,7 @@ Eventide automatically handles the permission flow for you - no need to manually
 1. Call to `createEventThroughNativePlatform()` → Shows native event creation modal
 2. No permissions required → User creates event in native calendar UI
 
-#### Write-only access
+#### Write-only access (iOS 17+)
 1. First call to `createEventInDefaultCalendar()` → Shows write-only permission prompt
 2. User grants write-only access → Creates event in default calendar
 3. User denies access → Throws `ETPermissionException`
@@ -321,8 +357,8 @@ Eventide automatically handles the permission flow for you - no need to manually
 
 ### Android
 #### Without access
-1. Call to `createEventThroughNativePlatform()` → Prompts user to choose their preferred calendar app to create the event into
-2. No permissions required → event is created through selected calendar app
+1. Call `createEventThroughNativePlatform()` to share a prefilled `.ics` file without requesting calendar permissions.
+2. The user chooses a compatible calendar app and can save the event there.
 
 #### Full access
 1. First call to `retrieveCalendars()` → Shows full access permission dialog
@@ -332,7 +368,7 @@ Eventide automatically handles the permission flow for you - no need to manually
 
 ## ⚠️ Exception Handling
 
-Eventide provides several custom exception types for better error handling. See [eventide_exception.dart](../lib/src/eventide_exception.dart)
+Eventide provides typed exceptions for permission, availability, and operation failures. See [the shared exception definitions](../packages/eventide_platform_interface/lib/src/exceptions.dart).
 
 ### Example Usage
 

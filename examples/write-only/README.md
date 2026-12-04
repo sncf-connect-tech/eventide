@@ -1,6 +1,6 @@
 # Write-Only Example
 
-This example demonstrates **Eventide's write-only calendar access** - perfect for event creation without reading existing data.
+This example demonstrates **Eventide's write-only calendar access on iOS**. On Android, see the [native-only example](../native-only/) for sharing events without calendar permissions.
 
 ## Why This Example Exists
 
