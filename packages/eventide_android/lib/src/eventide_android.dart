@@ -182,23 +182,9 @@ class EventideAndroid extends EventidePlatformInterface {
     }
   }
 
-  /// Creates a new event in the default calendar with the given [title], [startDate], [endDate].
-  /// Optionally, you can provide a [description], [url], [location], and a list of [reminders] duration.
+  /// Always throws [ETNotSupportedByPlatform] on Android.
   ///
-  /// On iOS, this method will prompt user for write only permission and will insert your event in user's default calendar.
-  ///
-  /// On Android, this method will prompt user to choose the calendar app whom they want the event added into.
-  /// It is the same Android native implementation as [createEventThroughNativePlatform].
-  ///
-  /// / /!\ Note that a [Duration] in seconds will not be supported by Android for API limitations.
-  ///
-  /// Returns the created [ETEvent].
-  ///
-  /// Throws a [ETPermissionException] if the user refuses to grant calendar permissions.
-  ///
-  /// Throws a [ETNotFoundException] if the default calendar is not found or if the created event id is not found.
-  ///
-  /// Throws a [ETGenericException] if any other error occurs during event creation.
+  /// Use [createEventThroughNativePlatform] to share an event with a calendar app.
   @override
   Future<void> createEventInDefaultCalendar({
     required String title,
@@ -211,21 +197,10 @@ class EventideAndroid extends EventidePlatformInterface {
     Iterable<Duration>? reminders,
     String? recurrenceRule,
   }) async {
-    try {
-      await _calendarApi.createEventInDefaultCalendar(
-        title: title,
-        startDate: startDate.toUtc().millisecondsSinceEpoch,
-        endDate: endDate.toUtc().millisecondsSinceEpoch,
-        isAllDay: isAllDay,
-        description: description,
-        url: url,
-        location: location,
-        reminders: reminders?.map((e) => e.toNativeDuration()).toList(),
-        recurrenceRule: recurrenceRule,
-      );
-    } on PlatformException catch (e) {
-      throw e.toETException();
-    }
+    throw const ETNotSupportedByPlatform(
+      message: 'Android does not support creating events in a default calendar',
+      details: 'Use createEventThroughNativePlatform to share the event with a calendar app',
+    );
   }
 
   /// Creates a new event with optional [title], [startDate], [endDate], [isAllDay], [description], [url], [location], and a list of [reminders] duration.
@@ -233,7 +208,6 @@ class EventideAndroid extends EventidePlatformInterface {
   /// On iOS, this method will present the native event creation UI with the provided parameters pre-filled. The user can then choose to create the event or cancel the operation.
   ///
   /// On Android, this method will prompt user to choose the calendar app whom they want the event added into.
-  /// It is the same Android native implementation as [createEventInDefaultCalendar].
   ///
   /// /!\ Note that a [Duration] in seconds will not be supported by Android for API limitations.
   ///

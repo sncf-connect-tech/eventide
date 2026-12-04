@@ -231,11 +231,6 @@ class EventideIOS extends EventidePlatformInterface {
   ///
   /// On iOS, this method will present the native event creation UI with the provided parameters pre-filled. The user can then choose to create the event or cancel the operation.
   ///
-  /// On Android, this method will prompt user to choose the calendar app whom they want the event added into.
-  /// It is the same Android native implementation as [createEventInDefaultCalendar].
-  ///
-  /// /!\ Note that a [Duration] in seconds will not be supported by Android for API limitations.
-  ///
   /// Throws a [ETPresentationException] if there is an error presenting the native event creation UI.
   ///
   /// Throws a [ETUserCanceledException] if the user cancels the event creation.

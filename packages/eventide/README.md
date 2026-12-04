@@ -30,7 +30,7 @@ Future<void> openEventEditor() async {
 
 ### Write to the default calendar
 
-`createEventInDefaultCalendar` writes to the default calendar on iOS, requesting write-only access on iOS 17+. On Android it uses the same sharing flow as `createEventThroughNativePlatform`.
+`createEventInDefaultCalendar` writes to the default calendar on iOS, requesting write-only access on iOS 17+. On Android it throws `ETNotSupportedByPlatform`; use `createEventThroughNativePlatform` to share an event with a calendar app.
 
 ### Create an event in a specific calendar
 

@@ -590,40 +590,6 @@ class CalendarApi {
     return pigeonVar_replyValue! as Event;
   }
 
-  Future<void> createEventInDefaultCalendar({
-    required String title,
-    required int startDate,
-    required int endDate,
-    required bool isAllDay,
-    required String? description,
-    required String? url,
-    required String? location,
-    required List<int>? reminders,
-    required String? recurrenceRule,
-  }) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.eventide_android.CalendarApi.createEventInDefaultCalendar$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
-      title,
-      startDate,
-      endDate,
-      isAllDay,
-      description,
-      url,
-      location,
-      reminders,
-      recurrenceRule,
-    ]);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-
-    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
-  }
-
   Future<void> createEventThroughNativePlatform({
     String? title,
     int? startDate,

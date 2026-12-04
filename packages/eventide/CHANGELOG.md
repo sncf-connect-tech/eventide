@@ -1,3 +1,7 @@
+## Unreleased
+
+* **Breaking (Android):** `createEventInDefaultCalendar` now throws `ETNotSupportedByPlatform`. Use `createEventThroughNativePlatform` for the previous `.ics` sharing flow.
+
 ## 2.4.1
 * **Move eventide source code** in a dedicated package subfolder to fix workspace issues
 

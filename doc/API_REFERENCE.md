@@ -137,13 +137,9 @@ Future<void> createEventInDefaultCalendar({
 })
 ```
 
-Creates a new event in the default calendar. This method does not require any permission on Android but requires at least write-only permission on iOS.
+Creates an event directly in the user's default calendar on **iOS only**. If access has not been granted, Eventide requests write-only access on iOS 17 and later, or calendar access on earlier versions. See [iOS permission setup](./PLATFORM_SETUP.md#ios).
 
-> On iOS, this method will prompt user for write-only permission and insert the event in the user's default calendar.
-
-> On Android, the concept of "default calendar" does not exist yet. Both `createEventInDefaultCalendar()` and `createEventThroughNativePlatform()` work under the hood by "sharing" a virtual ics file. On Android, this method prompts user to choose the calendar app they want the event added into.
-
-> See [PLATFORM_SETUP.md](./PLATFORM_SETUP.md) for permission related details.
+On Android, this method throws `ETNotSupportedByPlatform`. If you previously used it to share an event, switch to [`createEventThroughNativePlatform()`](#create-event-through-native-platform).
 
 ### Create Event through Native Platform
 
@@ -165,7 +161,7 @@ Creates a new event using the native platform UI. This method does not require a
 
 > On iOS, this method will open a prefilled native modal to let the user create the event.
 
-> On Android, both `createEventInDefaultCalendar()` and `createEventThroughNativePlatform()` share a prefilled `.ics` file so the user can choose a compatible calendar app.
+> On Android, this method shares a prefilled `.ics` file so the user can choose a compatible calendar app.
 
 > See [PLATFORM_SETUP.md](./PLATFORM_SETUP.md) for permission related details.
 
@@ -349,7 +345,7 @@ Eventide automatically handles the permission flow for you - no need to manually
 1. Call to `createEventThroughNativePlatform()` → Shows native event creation modal
 2. No permissions required → User creates event in native calendar UI
 
-#### Write-only access
+#### Write-only access (iOS 17+)
 1. First call to `createEventInDefaultCalendar()` → Shows write-only permission prompt
 2. User grants write-only access → Creates event in default calendar
 3. User denies access → Throws `ETPermissionException`
@@ -361,8 +357,8 @@ Eventide automatically handles the permission flow for you - no need to manually
 
 ### Android
 #### Without access
-1. Call to `createEventThroughNativePlatform()` → Prompts user to choose their preferred calendar app to create the event into
-2. No permissions required → event is created through selected calendar app
+1. Call `createEventThroughNativePlatform()` to share a prefilled `.ics` file without requesting calendar permissions.
+2. The user chooses a compatible calendar app and can save the event there.
 
 #### Full access
 1. First call to `retrieveCalendars()` → Shows full access permission dialog

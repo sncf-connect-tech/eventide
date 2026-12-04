@@ -1,3 +1,4 @@
+import 'package:eventide_platform_interface/eventide_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -81,42 +82,66 @@ void main() {
     ).called(1);
   });
 
-  test('createEventInDefaultCalendar sends reminders in minutes', () async {
-    const reminders = [Duration(minutes: 10), Duration(minutes: 20)];
-    when(
-      () => mockCalendarApi.createEventInDefaultCalendar(
-        title: any(named: 'title'),
-        isAllDay: any(named: 'isAllDay'),
-        startDate: any(named: 'startDate'),
-        endDate: any(named: 'endDate'),
-        description: any(named: 'description'),
-        url: any(named: 'url'),
-        location: any(named: 'location'),
-        reminders: any(named: 'reminders'),
-        recurrenceRule: any(named: 'recurrenceRule'),
-      ),
-    ).thenAnswer((_) async {});
+  test('createEventInDefaultCalendar rejects the call without using the native API', () async {
+    await expectLater(
+      eventide.createEventInDefaultCalendar(title: 'Test Event', startDate: startDate, endDate: endDate),
+      throwsA(isA<ETNotSupportedByPlatform>()),
+    );
+    verifyZeroInteractions(mockCalendarApi);
+  });
 
-    await eventide.createEventInDefaultCalendar(
-      title: 'Test Event',
+  test('updateEvent preserves event fields and sends recurring updates in Android units', () async {
+    final occurrence = DateTime.utc(2026, 12, 4, 9);
+    const updatedTitle = 'Updated Event';
+    const recurrenceRule = 'FREQ=WEEKLY';
+    final original = ETEvent(
+      id: event.id,
+      title: event.title,
+      isAllDay: event.isAllDay,
       startDate: startDate,
       endDate: endDate,
-      reminders: reminders,
+      calendarId: '1',
+      location: 'Office',
+      reminders: const [Duration(minutes: 10)],
+      recurrenceRule: recurrenceRule,
+      originalInstanceDate: occurrence,
     );
-
-    verify(
-      () => mockCalendarApi.createEventInDefaultCalendar(
-        title: 'Test Event',
-        isAllDay: false,
+    when(
+      () => mockCalendarApi.updateEvent(
+        eventId: '1',
+        calendarId: '1',
+        title: updatedTitle,
         startDate: startDate.millisecondsSinceEpoch,
         endDate: endDate.millisecondsSinceEpoch,
+        isAllDay: false,
         description: null,
         url: null,
-        location: null,
-        reminders: [10, 20],
-        recurrenceRule: null,
+        location: 'Office',
+        reminders: [10],
+        recurrenceRule: recurrenceRule,
+        span: Span.thisAndFuture,
+        originalInstanceDate: occurrence.millisecondsSinceEpoch,
       ),
-    ).called(1);
+    ).thenAnswer(
+      (_) async => Event(
+        id: '2',
+        calendarId: '1',
+        title: updatedTitle,
+        startDate: startDate.millisecondsSinceEpoch,
+        endDate: endDate.millisecondsSinceEpoch,
+        isAllDay: false,
+        location: 'Office',
+        reminders: [10],
+        attendees: [],
+        recurrenceRule: recurrenceRule,
+      ),
+    );
+
+    final updated = await eventide.updateEvent(original, title: updatedTitle, span: ETSpan.thisAndFuture);
+
+    expect(updated.id, '2');
+    expect(updated.title, updatedTitle);
+    expect(updated.reminders, [const Duration(minutes: 10)]);
   });
 
   test('createEventThroughNativePlatform sends reminders in minutes', () async {

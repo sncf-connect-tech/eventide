@@ -7,7 +7,7 @@ Eventide is designed with user privacy as a core principle.
 
 ## Android
 
-Add these to your `android/app/src/main/AndroidManifest.xml`:
+If your app reads or modifies calendars directly, add the permissions it needs to `android/app/src/main/AndroidManifest.xml`:
 
 ```xml
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -19,13 +19,16 @@ Add these to your `android/app/src/main/AndroidManifest.xml`:
 </manifest>
 ```
 
-> `createEventInDefaultCalendar()` and `createEventThroughNativePlatform()` do not require these permissions.
+If your app only shares events via `createEventThroughNativePlatform()`, it does not need to declare either calendar permission. `createEventInDefaultCalendar()` throws `ETNotSupportedByPlatform` on Android.
 
 ## iOS
 
 Add the following to your `Info.plist` based on the access level required:
 
 ### Versions below iOS 17
+
+Declare `NSCalendarsUsageDescription` for operations that access calendars directly, including `createEventInDefaultCalendar()`:
+
 ```xml
 <key>NSCalendarsUsageDescription</key>
 <string>We need access to your calendar to add information about your trip.</string>
@@ -40,13 +43,7 @@ Add the following to your `Info.plist` based on the access level required:
 <string>We need access to your calendar to add information about your trip.</string>
 ```
 
-> `createEventInDefaultCalendar()` do requires this permission.
-
-> Introduced in iOS 17, this permission allows apps to add events without being able to read any existing calendar data.
-
-> You can only add new events to the default calendar defined in user iOS system settings.
-
-> Any attempt to retrieve events or list calendars will result in an exception.
+`createEventInDefaultCalendar()` requests write-only access when needed. This access lets Eventide add events to the default calendar selected in iOS Settings. Listing calendars or reading existing events requires full access.
 
 #### Full access
 

@@ -59,19 +59,6 @@ abstract class CalendarApi {
   });
 
   @async
-  void createEventInDefaultCalendar({
-    required String title,
-    required int startDate,
-    required int endDate,
-    required bool isAllDay,
-    required String? description,
-    required String? url,
-    required String? location,
-    required List<int>? reminders,
-    required String? recurrenceRule,
-  });
-
-  @async
   void createEventThroughNativePlatform({
     String? title,
     int? startDate,

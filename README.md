@@ -59,7 +59,7 @@ This documentation describes the federated version in this repository, ahead of 
 | --- | --- |
 | [Plugin example](packages/eventide/example/) | Main development app for trying the public API |
 | [Full permission](examples/full-permission/) | Browsing calendars and managing events with calendar access |
-| [Write only](examples/write-only/) | Adding events with `createEventInDefaultCalendar` |
+| [Write only](examples/write-only/) | Adding events on iOS with `createEventInDefaultCalendar` |
 | [Native only](examples/native-only/) | Opening the system creation flow with `createEventThroughNativePlatform` |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to work on the plugin or [open an issue](https://github.com/sncf-connect-tech/eventide/issues) to report a problem. Eventide is maintained by SNCF Connect & Tech under the [MIT License](packages/eventide/LICENSE).

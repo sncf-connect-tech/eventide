@@ -494,7 +494,6 @@ interface CalendarApi {
   fun deleteCalendar(calendarId: String, callback: (Result<Unit>) -> Unit)
   fun createEvent(calendarId: String, title: String, startDate: Long, endDate: Long, isAllDay: Boolean, description: String?, url: String?, location: String?, reminders: List<Long>?, recurrenceRule: String?, callback: (Result<Event>) -> Unit)
   fun updateEvent(eventId: String, calendarId: String, title: String, startDate: Long, endDate: Long, isAllDay: Boolean, description: String?, url: String?, location: String?, reminders: List<Long>?, recurrenceRule: String?, span: Span?, originalInstanceDate: Long?, callback: (Result<Event>) -> Unit)
-  fun createEventInDefaultCalendar(title: String, startDate: Long, endDate: Long, isAllDay: Boolean, description: String?, url: String?, location: String?, reminders: List<Long>?, recurrenceRule: String?, callback: (Result<Unit>) -> Unit)
   fun createEventThroughNativePlatform(title: String?, startDate: Long?, endDate: Long?, isAllDay: Boolean?, description: String?, url: String?, location: String?, reminders: List<Long>?, recurrenceRule: String?, callback: (Result<Unit>) -> Unit)
   fun retrieveEvents(calendarId: String, startDate: Long, endDate: Long, callback: (Result<List<Event>>) -> Unit)
   fun deleteEvent(eventId: String, span: Span?, originalInstanceDate: Long?, callback: (Result<Unit>) -> Unit)
@@ -668,33 +667,6 @@ interface CalendarApi {
               } else {
                 val data = result.getOrNull()
                 reply.reply(CalendarApiPigeonUtils.wrapResult(data))
-              }
-            }
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.eventide_android.CalendarApi.createEventInDefaultCalendar$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { message, reply ->
-            val args = message as List<Any?>
-            val titleArg = args[0] as String
-            val startDateArg = args[1] as Long
-            val endDateArg = args[2] as Long
-            val isAllDayArg = args[3] as Boolean
-            val descriptionArg = args[4] as String?
-            val urlArg = args[5] as String?
-            val locationArg = args[6] as String?
-            val remindersArg = args[7] as List<Long>?
-            val recurrenceRuleArg = args[8] as String?
-            api.createEventInDefaultCalendar(titleArg, startDateArg, endDateArg, isAllDayArg, descriptionArg, urlArg, locationArg, remindersArg, recurrenceRuleArg) { result: Result<Unit> ->
-              val error = result.exceptionOrNull()
-              if (error != null) {
-                reply.reply(CalendarApiPigeonUtils.wrapError(error))
-              } else {
-                reply.reply(CalendarApiPigeonUtils.wrapResult(null))
               }
             }
           }

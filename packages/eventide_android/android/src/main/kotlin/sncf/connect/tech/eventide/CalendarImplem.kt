@@ -843,30 +843,6 @@ class CalendarImplem(
         retrieveEvent(newId, callback)
     }
 
-    override fun createEventInDefaultCalendar(
-        title: String,
-        startDate: Long,
-        endDate: Long,
-        isAllDay: Boolean,
-        description: String?,
-        url: String?,
-        location: String?,
-        reminders: List<Long>?,
-        recurrenceRule: String?,
-        callback: (Result<Unit>) -> Unit
-    ) = shareEventAsIcs(
-        title = title,
-        startDate = startDate,
-        endDate = endDate,
-        isAllDay = isAllDay,
-        description = description,
-        url = url,
-        location = location,
-        reminders = reminders,
-        recurrenceRule = recurrenceRule,
-        callback = callback
-    )
-
     override fun createEventThroughNativePlatform(
         title: String?,
         startDate: Long?,

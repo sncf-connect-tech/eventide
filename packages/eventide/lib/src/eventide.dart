@@ -126,10 +126,8 @@ class Eventide {
   ///
   /// On iOS, this method will prompt user for write only permission and will insert your event in user's default calendar.
   ///
-  /// On Android, this method will prompt user to choose the calendar app whom they want the event added into.
-  /// It is the same Android native implementation as [createEventThroughNativePlatform].
-  ///
-  /// /!\ Note that a [Duration] in seconds will not be supported by Android for API limitations.
+  /// On Android, throws [ETNotSupportedByPlatform]. Use [createEventThroughNativePlatform]
+  /// to let the user choose a calendar app.
   ///
   /// Throws a [ETPermissionException] if the user refuses to grant calendar permissions.
   ///
@@ -165,7 +163,6 @@ class Eventide {
   /// On iOS, this method will present the native event creation UI with the provided parameters pre-filled. The user can then choose to create the event or cancel the operation.
   ///
   /// On Android, this method will prompt user to choose the calendar app whom they want the event added into.
-  /// It is the same Android native implementation as [createEventInDefaultCalendar].
   ///
   /// /!\ Note that a [Duration] in seconds will not be supported by Android for API limitations.
   ///
